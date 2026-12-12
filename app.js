@@ -556,6 +556,29 @@ const CITIES = [
       time: Date.parse(r.created_date), lat: +r.latitude, lon: +r.longitude, id: r.sr_number }),
   },
   {
+    // DC publishes crime incidents as an ArcGIS feature layer rather than Socrata,
+    // so this one returns GeoJSON and needs `rows` to dig the features out.
+    name: 'DC police incidents', lat: 38.8899, lon: -77.0091,
+    url: (lat, lon, m) =>
+      'https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/MapServer/39/query' +
+      '?f=geojson&where=1%3D1&outFields=OFFENSE,REPORT_DAT,BLOCK,CCN&outSR=4326' +
+      `&geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326` +
+      `&distance=${m}&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects` +
+      '&resultRecordCount=60',
+    rows: (r) => r.features || [],
+    map: (f) => {
+      const p = f.properties || {}, c = f.geometry?.coordinates || [];
+      return {
+        title: String(p.OFFENSE || 'Incident').toLowerCase()
+          .replace(/\b\w/g, (ch) => ch.toUpperCase()).replace(/\//g, ' / '),
+        body: `${p.BLOCK || ''} · Metropolitan Police`.trim(),
+        time: p.REPORT_DAT || null,
+        lat: c[1], lon: c[0],
+        id: p.CCN || `${p.REPORT_DAT}-${c[0]}`,
+      };
+    },
+  },
+  {
     name: 'Philly police incidents', lat: 39.9526, lon: -75.1652,
     url: (lat, lon, m) => 'https://phl.carto.com/api/v2/sql?q=' + encodeURIComponent(
       'SELECT text_general_code,dispatch_date_time,point_x,point_y FROM incidents_part1_part2 ' +
@@ -1304,7 +1327,7 @@ $('feed').addEventListener('click', (e) => {
 
 $('radius').addEventListener('change', (e) => { STATE.radiusKm = Number(e.target.value); loadAll(); });
 $('refreshBtn').addEventListener('click', () => loadAll());
-$('locateBtn').addEventListener('click', locate);
+$('locateBtn').addEventListener('click', () => locate({ explicit: true }));
 
 $('searchForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1319,24 +1342,42 @@ $('searchForm').addEventListener('submit', async (e) => {
   } catch { $('placeLabel').textContent = 'Search failed'; }
 });
 
-function locate() {
-  if (new URLSearchParams(location.search).has('demo')) {
-    loadAll();                 // hold the default view — stable framing for recording
+function locate({ explicit = false } = {}) {
+  // ?demo pins the view at startup so recordings stay consistent, but a deliberate
+  // click on "Me" should always try for real.
+  if (!explicit && new URLSearchParams(location.search).has('demo')) {
+    loadAll();
     return;
   }
-  if (!navigator.geolocation) { loadAll(); return; }
-  $('placeLabel').textContent = 'Locating…';
 
-  // The permission prompt can hang indefinitely, so never let it gate the first
-  // load: fall back to the default center, and re-center if a fix arrives later.
+  // On an explicit click, failing silently is worse than failing loudly: landing on
+  // the default location is indistinguishable from successfully finding you there.
+  const say = (msg) => {
+    $('placeLabel').textContent = msg;
+    setTimeout(() => {
+      if ($('placeLabel').textContent === msg) $('placeLabel').textContent = STATE.label;
+    }, 5000);
+  };
+
+  if (!navigator.geolocation) {
+    if (explicit) { say('This browser has no location support'); return; }
+    loadAll();
+    return;
+  }
+
+  $('placeLabel').textContent = 'Locating…';
   let settled = false;
-  const fallback = setTimeout(() => {
+
+  const giveUp = (msg) => {
     if (settled) return;
     settled = true;
+    if (explicit) { say(msg); return; }     // keep whatever view is already up
     STATE.label = 'San Juan Capistrano, CA';
     $('placeLabel').textContent = STATE.label;
     loadAll();
-  }, 6000);
+  };
+
+  const fallback = setTimeout(() => giveUp("Couldn't get your location"), 6000);
 
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
@@ -1353,12 +1394,11 @@ function locate() {
         $('placeLabel').textContent = STATE.label;
       } catch { /* keep the generic label */ }
     },
-    () => {
+    (err) => {
       clearTimeout(fallback);
-      if (settled) return;
-      settled = true;
-      STATE.label = 'San Juan Capistrano, CA';
-      loadAll();
+      giveUp(err && err.code === 1
+        ? 'Location permission denied — check your browser settings'
+        : "Couldn't get your location");
     },
     { enableHighAccuracy: true, timeout: 8000 }
   );
