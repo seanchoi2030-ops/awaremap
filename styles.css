@@ -130,9 +130,13 @@ main{flex:1;display:flex;min-height:0}
 /* ---------- map bits ---------- */
 .pin{
   width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
-  font-size:13px;border:2px solid rgba(255,255,255,.85);
+  border:2px solid rgba(255,255,255,.85);
   box-shadow:0 2px 8px rgba(0,0,0,.5);
 }
+/* Hand-drawn sprite glyphs. Dark fill on the bright pin, currentColor elsewhere. */
+.ic{width:15px;height:15px;display:block;fill:#08121a}
+.pill .pi .ic{width:21px;height:21px;fill:currentColor}
+.chip .ic{width:12px;height:12px;fill:currentColor}
 .me{
   width:16px;height:16px;border-radius:50%;background:var(--accent);
   border:3px solid #fff;box-shadow:0 0 0 6px rgba(76,201,240,.25);

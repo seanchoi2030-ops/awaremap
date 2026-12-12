@@ -802,9 +802,13 @@ main{flex:1;display:flex;min-height:0}
 /* ---------- map bits ---------- */
 .pin{
   width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
-  font-size:13px;border:2px solid rgba(255,255,255,.85);
+  border:2px solid rgba(255,255,255,.85);
   box-shadow:0 2px 8px rgba(0,0,0,.5);
 }
+/* Hand-drawn sprite glyphs. Dark fill on the bright pin, currentColor elsewhere. */
+.ic{width:15px;height:15px;display:block;fill:#08121a}
+.pill .pi .ic{width:21px;height:21px;fill:currentColor}
+.chip .ic{width:12px;height:12px;fill:currentColor}
 .me{
   width:16px;height:16px;border-radius:50%;background:var(--accent);
   border:3px solid #fff;box-shadow:0 0 0 6px rgba(76,201,240,.25);
@@ -980,33 +984,93 @@ button.ghost.on{background:var(--accent);color:#04121a;border-color:var(--accent
 */
 
 const CATS = {
-  alert:   { label: 'Alerts',     icon: '⚠', color: '#ff5d5d' },
-  traffic: { label: 'Traffic',    icon: '⛔', color: '#cae268' },
-  quake:   { label: 'Quakes',     icon: '〰', color: '#8b291c' },
-  hazard:  { label: 'Hazards',    icon: '🔥', color: '#ff5d70' },
-  event:   { label: 'Events',     icon: '★', color: '#88630e' },
-  place:   { label: 'Places',     icon: '●', color: '#43d17a' },
-  brew:    { label: 'Breweries',  icon: '🍺', color: '#d9a066' },
-  wiki:    { label: 'Facts',      icon: 'W', color: '#a78bfa' },
-  photo:   { label: 'Photos',     icon: '▣', color: '#e879f9' },
-  note:    { label: 'Map notes',  icon: '✎', color: '#94a3b8' },
-  wild:    { label: 'Wildlife',   icon: '🐦', color: '#b5e853' },
-  water:   { label: 'Water',      icon: '≈', color: '#38bdf8' },
-  flight:  { label: 'Aircraft',   icon: '✈', color: '#60a5fa' },
-  news:    { label: 'News',       icon: '📰', color: '#f59e0b' },
-  civic:   { label: '911 / 311',  icon: '🚨', color: '#f87171' },
-  radio:   { label: 'Radio',      icon: '📻', color: '#c084fc' },
-  edit:    { label: 'Map edits',  icon: '✦', color: '#14b8a6' },
-  airfield:{ label: 'Airfields',  icon: '🛫', color: '#22d3ee' },
-  fire:    { label: 'Wildfires',  icon: '🔥', color: '#ff4d00' },
-  transit: { label: 'Transit',    icon: '🚉', color: '#34d399' },
-  bike:    { label: 'Bike share', icon: '🚲', color: '#fbbf24' },
-  sensor:  { label: 'Air sensors',icon: '🔬', color: '#7dd3fc' },
+  alert:   { label: 'Alerts',     icon: 'alert', color: '#ff5d5d' },
+  traffic: { label: 'Traffic',    icon: 'traffic', color: '#cae268' },
+  quake:   { label: 'Quakes',     icon: 'quake', color: '#8b291c' },
+  hazard:  { label: 'Hazards',    icon: 'hazard', color: '#ff5d70' },
+  event:   { label: 'Events',     icon: 'event', color: '#88630e' },
+  place:   { label: 'Places',     icon: 'place', color: '#43d17a' },
+  brew:    { label: 'Breweries',  icon: 'brew', color: '#d9a066' },
+  wiki:    { label: 'Facts',      icon: 'wiki', color: '#a78bfa' },
+  photo:   { label: 'Photos',     icon: 'photo', color: '#e879f9' },
+  note:    { label: 'Map notes',  icon: 'note', color: '#94a3b8' },
+  wild:    { label: 'Wildlife',   icon: 'wild', color: '#b5e853' },
+  water:   { label: 'Water',      icon: 'water', color: '#38bdf8' },
+  flight:  { label: 'Aircraft',   icon: 'flight', color: '#60a5fa' },
+  news:    { label: 'News',       icon: 'news', color: '#f59e0b' },
+  civic:   { label: '911 / 311',  icon: 'civic', color: '#f87171' },
+  radio:   { label: 'Radio',      icon: 'radio', color: '#c084fc' },
+  edit:    { label: 'Map edits',  icon: 'edit', color: '#14b8a6' },
+  airfield:{ label: 'Airfields',  icon: 'airfield', color: '#22d3ee' },
+  fire:    { label: 'Wildfires',  icon: 'fire', color: '#ff4d00' },
+  transit: { label: 'Transit',    icon: 'transit', color: '#34d399' },
+  bike:    { label: 'Bike share', icon: 'bike', color: '#fbbf24' },
+  sensor:  { label: 'Air sensors',icon: 'sensor2', color: '#7dd3fc' },
 };
 
 /* Awaremap opens as a safety tool. Everything that is interesting rather than
    urgent lives behind the Explore button — still loaded, still one click away,
    just not the first thing someone sees when something is burning. */
+/* ---------------------------------------------------------------- icons --- *
+ * Hand-drawn 24x24 glyphs, injected once as an SVG sprite and referenced by
+ * <use>. Emoji rendered differently on every platform and read as placeholder
+ * at pin size; these are one definition each, crisp at any scale.
+ */
+const ICONS = {
+  alert: 'M12 2.6 1.8 20.4h20.4L12 2.6Zm0 5.6 6.1 10.6H5.9L12 8.2Zm-1 2.9h2v4.2h-2v-4.2Zm0 5.2h2v2h-2v-2Z',
+  fire: 'M12 1.8c.9 3.3-.6 5.1-2.2 6.7C8 10.3 6.2 12 6.2 14.9a5.8 5.8 0 0 0 11.6 0c0-1.7-.7-3-1.6-4.2-.4 1-1.1 1.7-2 2 .5-2.6-.3-5.4-2.2-7.3Zm0 17.4a2.6 2.6 0 0 1-2.6-2.6c0-1.3.8-2 1.6-2.8.5-.5 1-1 1.3-1.7.3.7.8 1.2 1.3 1.7.8.8 1.6 1.5 1.6 2.8a2.6 2.6 0 0 1-2.6 2.6Z',
+  hazard: 'M12 3.4c-3.6 0-6.4 1.7-6.4 4.3 0 1.7 1.2 2.8 2.8 2.8 1.2 0 2-.6 2-1.5 0-.7-.5-1.1-1.2-1.1-.4 0-.7.1-.9.3.2-1.3 1.8-2.2 3.7-2.2 2.6 0 4.4 1.6 4.4 4 0 3.2-2.8 5.6-7 5.6-1 0-2-.1-2.9-.4l-.6 1.9c1.1.4 2.3.5 3.5.5 5.4 0 9-3.3 9-7.7 0-3.7-2.7-6.5-6.4-6.5Z',
+  quake: 'M1.5 12h3.3l2-5.4 3 12.4 3-16 2.6 9h5.1v2h-6.6l-1.4-4.9-2.9 15.3-3.2-13.2-1 2.8H1.5v-2Z',
+  traffic: 'M8.1 1.9h7.8L21.5 7.5v7.8l-5.6 5.6H8.1L2.5 15.3V7.5L8.1 1.9Zm.8 2L4.5 8.3v6.2l4.4 4.4h6.2l4.4-4.4V8.3l-4.4-4.4H8.9Zm-1.4 7h9v2h-9v-2Z',
+  civic: 'M12 2.6a4.6 4.6 0 0 0-4.6 4.6v3.6H6v2h12v-2h-1.4V7.2A4.6 4.6 0 0 0 12 2.6Zm0 2a2.6 2.6 0 0 1 2.6 2.6v3.6H9.4V7.2A2.6 2.6 0 0 1 12 4.6ZM4 14.8l1.5 1.3-2.1 2.4L1.9 17 4 14.8Zm16 0 2.1 2.2-1.5 1.5-2.1-2.4 1.5-1.3ZM11 15h2v6h-2v-6Z',
+  water: 'M2 8.6c1.8 0 1.8 1.6 3.6 1.6s1.8-1.6 3.6-1.6 1.8 1.6 3.6 1.6 1.8-1.6 3.6-1.6S18.2 10.2 20 10.2c1 0 1.5-.5 2-.9v2.2c-.6.4-1.2.7-2 .7-1.8 0-1.8-1.6-3.6-1.6s-1.8 1.6-3.6 1.6-1.8-1.6-3.6-1.6-1.8 1.6-3.6 1.6S3.8 10.6 2 10.6V8.6Zm0 5.4c1.8 0 1.8 1.6 3.6 1.6s1.8-1.6 3.6-1.6 1.8 1.6 3.6 1.6 1.8-1.6 3.6-1.6 1.8 1.6 3.6 1.6c.8 0 1.4-.3 2-.7v2.2c-.5.4-1 .9-2 .9-1.8 0-1.8-1.6-3.6-1.6s-1.8 1.6-3.6 1.6-1.8-1.6-3.6-1.6-1.8 1.6-3.6 1.6S3.8 16 2 16v-2Z',
+  sensor: 'M12 2a4 4 0 0 0-4 4v6.6a5.6 5.6 0 1 0 8 0V6a4 4 0 0 0-4-4Zm0 2a2 2 0 0 1 2 2v7.6l.5.4a3.6 3.6 0 1 1-5 0l.5-.4V6a2 2 0 0 1 2-2Zm-1 3h2v6h-2V7Z',
+  air: 'M3 7.5h9.5a2.3 2.3 0 1 0-2.2-3h2.1a.3.3 0 0 1 .1.6H3v2.4Zm0 4.2h13.8a2.6 2.6 0 1 1-2.5 3.3h2.2a.6.6 0 0 0 .3.1.6.6 0 1 0 0-1.2H3v-2.2Zm0 4.6h7.4a2.1 2.1 0 1 1-2 2.7h2.2v-.4a.2.2 0 0 0-.2-.2H3v-2.1Z',
+  flood: 'M12 2.2c-2.9 3.3-5.6 6.2-5.6 9.3a5.6 5.6 0 0 0 11.2 0c0-3.1-2.7-6-5.6-9.3Zm0 3c2 2.3 3.6 4.3 3.6 6.3a3.6 3.6 0 1 1-7.2 0c0-2 1.6-4 3.6-6.3Z',
+  marine: 'M2.5 14.8c1.6 0 1.6 1.4 3.2 1.4s1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4v2c-1.6 0-1.6 1.4-3.2 1.4s-1.6-1.4-3.2-1.4-1.6 1.4-3.2 1.4-1.6-1.4-3.2-1.4-1.6 1.4-3.2 1.4-1.6-1.4-3.2-1.4v-2Zm14.9-9.6a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0ZM4.6 12.4 10 7.9l2.7 2.4 1.5-1.3-4.2-3.7-6.7 5.6 1.3 1.5Z',
+  tide: 'M3 18.6h18v2H3v-2Zm9-16.4 4.7 4.6-1.4 1.4-2.3-2.2v8.4h-2V6l-2.3 2.2L7.3 6.8 12 2.2Z',
+  sun: 'M12 6.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8Zm0 2a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8ZM11 .8h2v3.4h-2V.8Zm0 19h2v3.4h-2v-3.4ZM.8 11h3.4v2H.8v-2Zm19 0h3.4v2h-3.4v-2ZM3.5 5l1.4-1.4 2.4 2.4L5.9 7.4 3.5 5Zm13.2 13.2 1.4-1.4 2.4 2.4-1.4 1.4-2.4-2.4Zm2.4-14.6L20.5 5l-2.4 2.4-1.4-1.4 2.4-2.4ZM3.5 19l2.4-2.4 1.4 1.4L5 20.4 3.5 19Z',
+  cloud: 'M7.2 19.4a5.2 5.2 0 0 1-.6-10.3 6.4 6.4 0 0 1 12.2 1.6 4.4 4.4 0 0 1-.9 8.7H7.2Zm0-2h10.6a2.4 2.4 0 0 0 .2-4.8l-.9-.1-.1-.9a4.4 4.4 0 0 0-8.6-.6l-.2.8-.8.1a3.2 3.2 0 0 0 .3 6.3Z',
+  partly: 'M15.4 3.2a5.4 5.4 0 0 1 5.2 6.8 4.4 4.4 0 0 1-2.2 8.2h-.2a5.2 5.2 0 0 0-1.5-6.5 6.4 6.4 0 0 0-6.4-5.4 5.4 5.4 0 0 1 5.1-3.1ZM6.6 20.4a4.6 4.6 0 0 1-.5-9.2 5.6 5.6 0 0 1 10.7 1.4 3.9 3.9 0 0 1-.8 7.8H6.6Zm0-2h9.2a1.9 1.9 0 0 0 .2-3.8l-.9-.1-.1-.9a3.6 3.6 0 0 0-7-.5l-.2.8-.8.1a2.6 2.6 0 0 0 .2 5.2l-.6-.8Z',
+  fog: 'M7.2 14.6a5.2 5.2 0 0 1-.6-10.3 6.4 6.4 0 0 1 12.2 1.6 4.4 4.4 0 0 1-.9 8.7H7.2Zm0-2h10.6a2.4 2.4 0 0 0 .2-4.8l-.9-.1-.1-.9a4.4 4.4 0 0 0-8.6-.6l-.2.8-.8.1a3.2 3.2 0 0 0 .3 6.3ZM3 16.8h18v1.8H3v-1.8Zm2.4 3.4h13.2V22H5.4v-1.8Z',
+  rain: 'M7.2 14.4a5.2 5.2 0 0 1-.6-10.3 6.4 6.4 0 0 1 12.2 1.6 4.4 4.4 0 0 1-.9 8.7H7.2Zm0-2h10.6a2.4 2.4 0 0 0 .2-4.8l-.9-.1-.1-.9a4.4 4.4 0 0 0-8.6-.6l-.2.8-.8.1a3.2 3.2 0 0 0 .3 6.3ZM8 16.4l1.8.8-1.6 3.6-1.8-.8 1.6-3.6Zm4.2 0 1.8.8-1.6 3.6-1.8-.8 1.6-3.6Zm4.2 0 1.8.8-1.6 3.6-1.8-.8 1.6-3.6Z',
+  drizzle: 'M7.2 14.4a5.2 5.2 0 0 1-.6-10.3 6.4 6.4 0 0 1 12.2 1.6 4.4 4.4 0 0 1-.9 8.7H7.2Zm0-2h10.6a2.4 2.4 0 0 0 .2-4.8l-.9-.1-.1-.9a4.4 4.4 0 0 0-8.6-.6l-.2.8-.8.1a3.2 3.2 0 0 0 .3 6.3ZM8.6 16.8l1.7.9-.9 1.7-1.7-.9.9-1.7Zm4.2 0 1.7.9-.9 1.7-1.7-.9.9-1.7Z',
+  snow: 'M7.2 13.8a5.2 5.2 0 0 1-.6-10.3 6.4 6.4 0 0 1 12.2 1.6 4.4 4.4 0 0 1-.9 8.7H7.2Zm0-2h10.6a2.4 2.4 0 0 0 .2-4.8l-.9-.1-.1-.9a4.4 4.4 0 0 0-8.6-.6l-.2.8-.8.1a3.2 3.2 0 0 0 .3 6.3Zm1.3 4.2 1.4.8-.8 1.4 1.4.8-.8 1.4-1.4-.8-.8 1.4-1.4-.8.8-1.4-1.4-.8.8-1.4 1.4.8.8-1.4Zm7 0 1.4.8-.8 1.4 1.4.8-.8 1.4-1.4-.8-.8 1.4-1.4-.8.8-1.4-1.4-.8.8-1.4 1.4.8.8-1.4Z',
+  storm: 'M7.2 13.6a5.2 5.2 0 0 1-.6-10.3 6.4 6.4 0 0 1 12.2 1.6 4.4 4.4 0 0 1-.9 8.7H7.2Zm0-2h10.6a2.4 2.4 0 0 0 .2-4.8l-.9-.1-.1-.9a4.4 4.4 0 0 0-8.6-.6l-.2.8-.8.1a3.2 3.2 0 0 0 .3 6.3Zm5.9 3.2h3.3l-2.3 3h2.3l-5 6 1.2-4.2H10l3.1-4.8Z',
+  flight: 'M22 13.2 13.6 11V5a1.6 1.6 0 0 0-3.2 0v6L2 13.2v2.1l8.4-2.3v4.3l-2.6 1.6v1.5l4.2-1.1 4.2 1.1v-1.5l-2.6-1.6V13l8.4 2.3v-2.1Z',
+  airfield: 'M3.2 20.4V19h2.1l3.3-12h-2V5.6h3.1l.7-2.4h3.2l.7 2.4h3.1V7h-2l3.3 12h2.1v1.4H3.2Zm4.9-1.4h7.8L12.6 7h-1.2L8.1 19Z',
+  transit: 'M7 2.4h10a2.8 2.8 0 0 1 2.8 2.8v9.6a2.8 2.8 0 0 1-2.8 2.8l1.9 2.6v.8h-2.4l-2-2.8H9.5l-2 2.8H5.1V18l1.9-2.4a2.8 2.8 0 0 1-2.8-2.8V5.2A2.8 2.8 0 0 1 7 2.4Zm-.9 3.4v4.4h11.8V5.8H6.1Zm2 6.4a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm7.8 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z',
+  bike: 'M5.4 12.6a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm13.2 0a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2ZM5.4 14.4a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm13.2 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM14.6 3.4h3.8v1.8h-2.6l.9 2.3h-5.9l-1.1 1.8 3.1 2.6v4.3h-1.8v-3.4l-3.4-2.9 2.1-3.5-1.9-.1V4.5l4.6.2 1.4 3.3h.9l-1.1-4.6Z',
+  news: 'M3 4.6h14.4v13.2a2.6 2.6 0 0 0 2.6 2.6H5.6A2.6 2.6 0 0 1 3 17.8V4.6Zm2 2v11.2c0 .3.3.6.6.6h11.5a4.6 4.6 0 0 1-.1-.6V6.6H5Zm1.4 1.6h4.4v3.4H6.4V8.2Zm5.8 0h3.4V10h-3.4V8.2Zm0 3h3.4v1.8h-3.4v-1.8ZM6.4 13.2h9.2V15H6.4v-1.8Zm12.6-5.6h2v10.2a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 0 .6-1.7V7.6Z',
+  radio: 'M5.3 3.3 6.7 4.7a7.4 7.4 0 0 0 0 10.5l-1.4 1.4a9.4 9.4 0 0 1 0-13.3Zm13.4 0a9.4 9.4 0 0 1 0 13.3l-1.4-1.4a7.4 7.4 0 0 0 0-10.5l1.4-1.4ZM8.8 6.8l1.4 1.4a3 3 0 0 0 0 4.3l-1.4 1.4a5 5 0 0 1 0-7.1Zm6.4 0a5 5 0 0 1 0 7.1l-1.4-1.4a3 3 0 0 0 0-4.3l1.4-1.4ZM12 8.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8Zm-1 5h2l1.8 7.6h-2l-.3-1.4h-1l-.3 1.4h-2L11 13.6Z',
+  wiki: 'M2 6.2h4.8v1.6l-1.1.2 2.8 7.6 2.3-6-.6-1.6-.9-.2V6.2h4.6v1.6l-1 .2 2.7 7.6 2.5-7.6-1.1-.2V6.2H22v1.6l-1 .2-4 10.4h-1.8l-2.5-6.8-2.6 6.8H8.3l-4-10.4-1-.2V6.2Z',
+  photo: 'M9.2 3.6h5.6l1.4 2.2h3.2a2.4 2.4 0 0 1 2.4 2.4v9.4a2.4 2.4 0 0 1-2.4 2.4H4.6a2.4 2.4 0 0 1-2.4-2.4V8.2a2.4 2.4 0 0 1 2.4-2.4h3.2l1.4-2.2Zm-4.6 4.2a.4.4 0 0 0-.4.4v9.4c0 .3.1.4.4.4h14.8a.4.4 0 0 0 .4-.4V8.2a.4.4 0 0 0-.4-.4h-4.3l-1.4-2.2h-3.4L8.9 7.8H4.6ZM12 9a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  note: 'M4 3.4h11.4L20 8v12.6H4V3.4Zm2 2v13.2h12V9.4h-4V5.4H6Zm6 3.8h1.8v3.6H12V9.2Zm0 5h1.8v1.8H12V14.2Z',
+  edit: 'M16.9 2.4 21.6 7l-2.3 2.3-4.7-4.7 2.3-2.2ZM13.2 6.1l4.7 4.7-9.1 9.1-5.9 1.2 1.2-5.9 9.1-9.1Zm-.1 3-6.5 6.5-.5 2.6 2.6-.5 6.5-6.5-2.1-2.1Z',
+  place: 'M12 2.2a6.6 6.6 0 0 0-6.6 6.6c0 4.8 6.6 12.8 6.6 12.8s6.6-8 6.6-12.8A6.6 6.6 0 0 0 12 2.2Zm0 2a4.6 4.6 0 0 1 4.6 4.6c0 2.8-3 7.3-4.6 9.5-1.6-2.2-4.6-6.7-4.6-9.5A4.6 4.6 0 0 1 12 4.2Zm0 2.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Z',
+  event: 'M12 1.8 15 8.4l7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4 12 1.8Zm0 4.8-1.6 3.6-3.9.4 2.9 2.7-.8 3.9 3.4-2 3.4 2-.8-3.9 2.9-2.7-3.9-.4L12 6.6Z',
+  brew: 'M4.6 4h11.2v2.4h2.4a3.2 3.2 0 0 1 0 6.4h-2.4V20H4.6V4Zm2 2v12h7.2V6H6.6Zm9.2 2.4v2.4h2.4a1.2 1.2 0 0 0 0-2.4h-2.4ZM8.2 8.4H10v7.2H8.2V8.4Zm2.6 0h1.8v7.2h-1.8V8.4Z',
+  wild: 'M20.4 5.6c-.9 0-1.6.3-2.2.8L15 5l.6 2.4c-1.6.5-2.9 1.6-4.2 3-1.6 1.8-3.2 3.9-6.2 5.2l-2.6 1.1 2.4 1.5c2.3 1.4 5.1 1.6 7.5.6 3.1-1.3 5.2-4.2 5.5-7.5l2.4-2.5-2-.6a3 3 0 0 0 1.4-2.3l.6-.3Zm-2.9 2.8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm-2.3 1.9-.1 1.3c-.2 2.6-1.8 4.8-4.2 5.8a6.6 6.6 0 0 1-3.6.4c2.3-1.4 3.8-3.2 5.1-4.7 1.1-1.3 2-2.2 2.8-2.8Z',
+  sensor2: 'M12 2.4a9.6 9.6 0 0 0-9.6 9.6h2a7.6 7.6 0 1 1 15.2 0h2A9.6 9.6 0 0 0 12 2.4Zm0 4a5.6 5.6 0 0 0-5.6 5.6h2a3.6 3.6 0 1 1 7.2 0h2A5.6 5.6 0 0 0 12 6.4Zm0 3.8a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM6 15.4h12v2H6v-2Zm2 3.2h8v2H8v-2Z',
+  iss: 'M11 1.8h2v3.4h-2V1.8Zm0 17h2v3.4h-2v-3.4ZM9.4 8.6h5.2v6.8H9.4V8.6Zm2 2v2.8h1.2v-2.8h-1.2ZM1.8 9.2 7 7.4l.7 2-5.2 1.8-.7-2Zm14.5-1.8 5.2 1.8-.7 2-5.2-1.8.7-2ZM2.5 13l5.2 1.8-.7 2L1.8 15l.7-2Zm19 0 .7 2-5.2 1.8-.7-2 5.2-1.8Z',
+  space: 'M12 2.4c1.5 0 2.9.4 4.1 1.1a7.6 7.6 0 0 0 4 13.3A9.6 9.6 0 1 1 12 2.4Zm-1.6 2.2a7.6 7.6 0 1 0 7.1 11.7 9.6 9.6 0 0 1-7.1-11.7ZM7 8.4l.8 1.8 1.8.8-1.8.8L7 13.6l-.8-1.8-1.8-.8 1.8-.8L7 8.4Zm8 5.8.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6.6-1.3Z',
+};
+
+(function injectSprite() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  svg.innerHTML = Object.entries(ICONS).map(([id, d]) =>
+    `<symbol id="ic-${id}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('');
+  document.addEventListener('DOMContentLoaded', () => document.body.prepend(svg));
+  if (document.body) document.body.prepend(svg);
+})();
+
+/** Inline reference to a sprite glyph. */
+const ic = (name, cls = 'ic') =>
+  `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+
 const EXPLORE = new Set([
   'place', 'brew', 'wiki', 'photo', 'note', 'edit',
   'wild', 'radio', 'bike', 'transit', 'event', 'flight', 'airfield',
@@ -1893,15 +1957,15 @@ function feedReady(f) {
 /* --------------------------------------------------------------- pills --- */
 
 const WMO = {
-  0: ['Clear', '☀'], 1: ['Mostly clear', '🌤'], 2: ['Partly cloudy', '⛅'], 3: ['Overcast', '☁'],
-  45: ['Fog', '🌫'], 48: ['Rime fog', '🌫'], 51: ['Light drizzle', '🌦'], 53: ['Drizzle', '🌦'],
-  55: ['Heavy drizzle', '🌦'], 56: ['Freezing drizzle', '🌧'], 57: ['Freezing drizzle', '🌧'],
-  61: ['Light rain', '🌧'], 63: ['Rain', '🌧'], 65: ['Heavy rain', '🌧'],
-  66: ['Freezing rain', '🌧'], 67: ['Freezing rain', '🌧'], 77: ['Snow grains', '🌨'],
-  85: ['Snow showers', '🌨'], 86: ['Heavy snow showers', '❄'],
-  71: ['Light snow', '🌨'], 73: ['Snow', '🌨'], 75: ['Heavy snow', '❄'], 80: ['Showers', '🌦'],
-  81: ['Showers', '🌦'], 82: ['Violent showers', '⛈'], 95: ['Thunderstorm', '⛈'],
-  96: ['Thunderstorm', '⛈'], 99: ['Severe thunderstorm', '⛈'],
+  0: ['Clear', 'sun'], 1: ['Mostly clear', 'partly'], 2: ['Partly cloudy', 'partly'], 3: ['Overcast', 'cloud'],
+  45: ['Fog', 'fog'], 48: ['Rime fog', 'fog'], 51: ['Light drizzle', 'drizzle'], 53: ['Drizzle', 'drizzle'],
+  55: ['Heavy drizzle', 'drizzle'], 56: ['Freezing drizzle', 'rain'], 57: ['Freezing drizzle', 'rain'],
+  61: ['Light rain', 'rain'], 63: ['Rain', 'rain'], 65: ['Heavy rain', 'rain'],
+  66: ['Freezing rain', 'rain'], 67: ['Freezing rain', 'rain'], 77: ['Snow grains', 'snow'],
+  85: ['Snow showers', 'snow'], 86: ['Heavy snow showers', 'snow'],
+  71: ['Light snow', 'snow'], 73: ['Snow', 'snow'], 75: ['Heavy snow', 'snow'], 80: ['Showers', 'drizzle'],
+  81: ['Showers', 'drizzle'], 82: ['Violent showers', 'storm'], 95: ['Thunderstorm', 'storm'],
+  96: ['Thunderstorm', 'storm'], 99: ['Severe thunderstorm', 'storm'],
 };
 
 function aqiTone(aqi) {
@@ -1911,7 +1975,7 @@ function aqiTone(aqi) {
 function pill(id, icon, big, small, tone) {
   const el = $(id);
   if (!el) return;
-  el.innerHTML = `<span class="pi">${icon}</span>
+  el.innerHTML = `<span class="pi">${ic(icon, 'ic pic')}</span>
     <div><div class="pv" ${tone ? `style="color:${tone}"` : ''}>${big}</div>
     <div class="ps">${small}</div></div>`;
 }
@@ -1923,11 +1987,11 @@ async function loadWeather({ lat, lon }) {
       '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m' +
       '&hourly=precipitation_probability&forecast_hours=6' +
       '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto');
-    const c = w.current, [text, icon] = WMO[c.weather_code] || ['—', '·'];
+    const c = w.current, [text, icon] = WMO[c.weather_code] || ['—', 'cloud'];
     const pop = Math.max(...(w.hourly?.precipitation_probability || [0]));
     pill('pWeather', icon, `${Math.round(c.temperature_2m)}° ${esc(text)}`,
       `feels ${Math.round(c.apparent_temperature)}° · wind ${Math.round(c.wind_speed_10m)} mph · ${pop}% rain in 6h`);
-  } catch { pill('pWeather', '·', 'Weather —', 'Open-Meteo unavailable'); }
+  } catch { pill('pWeather', 'cloud', 'Weather —', 'Open-Meteo unavailable'); }
 }
 
 async function loadAir({ lat, lon }) {
@@ -1936,17 +2000,17 @@ async function loadAir({ lat, lon }) {
       `?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,european_aqi&timezone=auto`);
     const c = a.current, aqi = c.us_aqi ?? c.european_aqi;
     const word = aqi <= 50 ? 'Good' : aqi <= 100 ? 'Moderate' : aqi <= 150 ? 'Unhealthy (sensitive)' : 'Unhealthy';
-    pill('pAir', '🌬', `AQI ${Math.round(aqi)} · ${word}`,
+    pill('pAir', 'air', `AQI ${Math.round(aqi)} · ${word}`,
       `PM2.5 ${c.pm2_5 ?? '—'} µg/m³ · Open-Meteo`, aqiTone(aqi));
-  } catch { pill('pAir', '🌬', 'Air —', 'air quality unavailable'); }
+  } catch { pill('pAir', 'air', 'Air —', 'air quality unavailable'); }
 }
 
 async function loadSun({ lat, lon }) {
   try {
     const s = (await getJSON(`https://api.sunrisesunset.io/json?lat=${lat}&lng=${lon}`)).results;
-    pill('pSun', '🌇', `↑ ${s.sunrise} · ↓ ${s.sunset}`,
+    pill('pSun', 'sun', `↑ ${s.sunrise} · ↓ ${s.sunset}`,
       `golden hour ${s.golden_hour} · ${s.day_length} of daylight`);
-  } catch { pill('pSun', '🌇', 'Sun —', 'sunrisesunset.io unavailable'); }
+  } catch { pill('pSun', 'sun', 'Sun —', 'sunrisesunset.io unavailable'); }
 }
 
 let tideStations = null;
@@ -1962,7 +2026,7 @@ async function loadTide(center) {
       const d = haversineKm(center, s);
       if (!best || d < best.d) best = { s, d };
     }
-    if (!best || best.d > 80) { pill('pTide', '🌊', 'No tide station', 'nearest NOAA gauge is far inland'); return; }
+    if (!best || best.d > 80) { pill('pTide', 'tide', 'No tide station', 'nearest NOAA gauge is far inland'); return; }
     const co = (params) => getJSON('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter' +
       `?application=awaremap&station=${best.s.id}&datum=MLLW&units=english` +
       `&time_zone=lst_ldt&format=json&${params}`);
@@ -1983,9 +2047,9 @@ async function loadTide(center) {
       if (!level && up) level = `${(+up.v).toFixed(1)} ft ${up.type === 'H' ? 'high' : 'low'}`;
     } catch { /* predictions unavailable */ }
 
-    pill('pTide', '🌊', level || 'Tide —',
+    pill('pTide', 'tide', level || 'Tide —',
       `${esc(best.s.name)} · ${fmtDist(best.d)} away${next} · NOAA`);
-  } catch { pill('pTide', '🌊', 'Tide —', 'NOAA CO-OPS unavailable'); }
+  } catch { pill('pTide', 'tide', 'Tide —', 'NOAA CO-OPS unavailable'); }
 }
 
 
@@ -1994,10 +2058,10 @@ async function loadISS(center) {
     const i = await getJSON('https://api.wheretheiss.at/v1/satellites/25544');
     const d = haversineKm(center, { lat: i.latitude, lon: i.longitude });
     const overhead = d < 1200;
-    pill('pISS', '🛰', overhead ? 'ISS overhead now' : `ISS ${Math.round(d).toLocaleString()} km away`,
+    pill('pISS', 'iss', overhead ? 'ISS overhead now' : `ISS ${Math.round(d).toLocaleString()} km away`,
       `${Math.round(i.altitude)} km up · ${Math.round(i.velocity).toLocaleString()} km/h · wheretheiss.at`,
       overhead ? '#43d17a' : null);
-  } catch { pill('pISS', '🛰', 'ISS —', 'position unavailable'); }
+  } catch { pill('pISS', 'iss', 'ISS —', 'position unavailable'); }
 }
 
 async function loadSpace(center) {
@@ -2009,9 +2073,9 @@ async function loadSpace(center) {
     const chance = kp >= 7 ? 'aurora possible at mid latitudes'
       : kp >= 5 ? (lat > 45 ? 'aurora possible tonight' : 'storm active, too far south')
       : 'quiet — no aurora expected';
-    pill('pSpace', '🌌', `Kp ${kp.toFixed(1)}`, `${chance} · NOAA SWPC`,
+    pill('pSpace', 'space', `Kp ${kp.toFixed(1)}`, `${chance} · NOAA SWPC`,
       kp >= 5 ? '#43d17a' : null);
-  } catch { pill('pSpace', '🌌', 'Kp —', 'space weather unavailable'); }
+  } catch { pill('pSpace', 'space', 'Kp —', 'space weather unavailable'); }
 }
 
 async function loadMarine({ lat, lon }) {
@@ -2020,10 +2084,10 @@ async function loadMarine({ lat, lon }) {
       `?latitude=${lat}&longitude=${lon}` +
       '&current=wave_height,wave_period,sea_surface_temperature&length_unit=imperial&timezone=auto');
     const c = m.current || {};
-    if (c.wave_height == null) { pill('pMarine', '🌊', 'Inland', 'no marine grid point here · Open-Meteo'); return; }
-    pill('pMarine', '🏄', `${c.wave_height} ft waves`,
+    if (c.wave_height == null) { pill('pMarine', 'marine', 'Inland', 'no marine grid point here · Open-Meteo'); return; }
+    pill('pMarine', 'marine', `${c.wave_height} ft waves`,
       `period ${c.wave_period ?? '—'} s · sea ${c.sea_surface_temperature ?? '—'}° · Open-Meteo`);
-  } catch { pill('pMarine', '🏄', 'Waves —', 'marine forecast unavailable'); }
+  } catch { pill('pMarine', 'marine', 'Waves —', 'marine forecast unavailable'); }
 }
 
 async function loadFlood({ lat, lon }) {
@@ -2032,14 +2096,14 @@ async function loadFlood({ lat, lon }) {
       `?latitude=${lat}&longitude=${lon}&daily=river_discharge,river_discharge_max&forecast_days=7`);
     const d = f.daily?.river_discharge?.[0];
     const peak = Math.max(...(f.daily?.river_discharge_max || [0]));
-    if (d == null) { pill('pFlood', '💧', 'No river grid', 'nearest modelled river is far · Open-Meteo'); return; }
-    pill('pFlood', '💧', `${d} m³/s river flow`,
+    if (d == null) { pill('pFlood', 'flood', 'No river grid', 'nearest modelled river is far · Open-Meteo'); return; }
+    pill('pFlood', 'flood', `${d} m³/s river flow`,
       `7-day peak ${peak} m³/s · GloFAS via Open-Meteo`, peak > d * 2 ? '#f0883e' : null);
-  } catch { pill('pFlood', '💧', 'River —', 'flood model unavailable'); }
+  } catch { pill('pFlood', 'flood', 'River —', 'flood model unavailable'); }
 }
 
 async function loadAirport(center) {
-  if (!proxyOK) { pill('pAirport', '🛫', 'Airfield —', 'aviation proxy unavailable'); return; }
+  if (!proxyOK) { pill('pAirport', 'airfield', 'Airfield —', 'aviation proxy unavailable'); return; }
   try {
     const b = bbox(center, 120);
     const rows = await viaProxy('https://aviationweather.gov/api/data/metar?format=json' +
@@ -2050,12 +2114,12 @@ async function loadAirport(center) {
       const d = haversineKm(center, m);
       if (!best || d < best.d) best = { m, d };
     }
-    if (!best) { pill('pAirport', '🛫', 'No airfield', 'no reporting station within 120 km'); return; }
+    if (!best) { pill('pAirport', 'airfield', 'No airfield', 'no reporting station within 120 km'); return; }
     const cat = flightCategory(best.m);
-    pill('pAirport', '🛫', `${best.m.icaoId} · ${cat}`,
+    pill('pAirport', 'airfield', `${best.m.icaoId} · ${cat}`,
       `${(best.m.rawOb || '').slice(0, 46)}… · ${fmtDist(best.d)} away`,
       cat === 'VFR' ? '#43d17a' : cat === 'MVFR' ? '#ffd166' : '#ff5d5d');
-  } catch { pill('pAirport', '🛫', 'Airfield —', 'NOAA aviation feed unavailable'); }
+  } catch { pill('pAirport', 'airfield', 'Airfield —', 'NOAA aviation feed unavailable'); }
 }
 
 /* ---------------------------------------------------------------- load --- */
@@ -2181,7 +2245,7 @@ function renderMarkers() {
     const m = L.marker([it.lat, it.lon], {
       icon: L.divIcon({
         className: '',
-        html: `<div class="pin" style="background:${c.color}">${c.icon}</div>`,
+        html: `<div class="pin" style="background:${c.color}">${ic(c.icon)}</div>`,
         iconSize: [26, 26], iconAnchor: [13, 13],
       }),
     }).bindPopup(popupHTML(it));
